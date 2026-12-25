@@ -70,6 +70,9 @@ class FakeStore:
         return True
 
     async def eval(self, script, numkeys, *args):
+        if script == cache.SET_IF_NEWER:
+            self.data[args[0]] = args[1]
+            return 1
         return None
 
 
@@ -212,7 +215,7 @@ class DeadlineTests(Base):
         with patch.object(cache, "get_redis", return_value=Stalled()), patch.object(cache, "OPERATION_TIMEOUT", 0.02):
             self.assertIsNone(await cache.get_json("k"))
             await cache.set_json("k", {"ok": True}, 60)
-            result = await rate_limit.check_rate_limit("ip:k", 60, 60, "ip")
+            result = await rate_limit.check_rate_limits([("ip:k", 60, "ip")], 60)
         self.assertTrue(result.allowed)
         self.assertLess(time.monotonic() - started, 1)
 
