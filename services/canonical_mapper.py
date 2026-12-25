@@ -165,11 +165,12 @@ async def build_contests(handle: str) -> Contests:
 
 
 async def build_rating(handle: str) -> Rating:
-    info, rating_history = await asyncio.gather(
-        get_user_info([handle]),
-        get_user_rating(handle),
-    )
-    return rating_from(info[0] if info else None, rating_history)
+    # The history already holds the current and best rating, and Codeforces allows
+    # one call every two seconds, so a user.info call would double the wait.
+    rating_history = await get_user_rating(handle)
+    ratings = [entry["newRating"] for entry in rating_history or [] if entry.get("newRating") is not None]
+    info = {"rating": ratings[-1], "maxRating": max(ratings)} if ratings else None
+    return rating_from(info, rating_history)
 
 
 async def build_profile(handle: str) -> Profile:

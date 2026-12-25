@@ -1,6 +1,6 @@
 from fastapi import APIRouter, Path, Query
 
-from models.canonical import make_envelope
+from models.canonical import envelope_response, make_envelope
 from services import canonical_mapper
 
 
@@ -13,4 +13,4 @@ async def get_heatmap(
     view: str = Query("all", description="all | last_365 | year"),
     year: int | None = Query(None, description="Required when view=year"),
 ):
-    return make_envelope(userid, await canonical_mapper.build_heatmap(userid, view, year))
+    return envelope_response(make_envelope(userid, await canonical_mapper.build_heatmap(userid, view, year)))
