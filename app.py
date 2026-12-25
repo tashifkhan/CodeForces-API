@@ -3,6 +3,7 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 import uvicorn
 from routes import badges, contests, docs, heatmap, legacy, profile, rating, stats, summary, topics
+from routes.docs_shared import add_docs_headers
 from config import Config
 from core.analytics import AnalyticsMiddleware
 from core.middleware import CacheRateLimitMiddleware
@@ -26,6 +27,7 @@ app.add_middleware(
     allow_headers=Config.CORS_ALLOW_HEADERS,
 )
 
+add_docs_headers(app)
 app.include_router(docs.router)
 app.include_router(profile.router)
 app.include_router(stats.router)
