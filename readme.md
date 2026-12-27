@@ -354,13 +354,15 @@ Detailed API documentation is available when the server is running:
 GET /
 ```
 
-This provides a custom documentation page with detailed information about all endpoints.
+The service serves these pages on [codeforces-stats.tashif.codes](https://codeforces-stats.tashif.codes/):
 
-For Swagger UI documentation:
+- `/`: endpoints, parameters, example responses, the README card, rate limits and caching
+- `/playground`: run any endpoint in the browser
+- `/docs`, `/redoc` and `/openapi.json`: generated from the code, and marked `noindex`
+- `/robots.txt`, `/sitemap.xml` and `/llms.txt`: for crawlers and language models
 
-```
-GET /docs
-```
+Edit the text in `routes/docs.py`. `routes/docs_shared.py`, `routes/docs_assets.py` and
+`tests/test_docs_seo.py` are byte-identical in every stats API repository.
 
 ## Error Handling
 
