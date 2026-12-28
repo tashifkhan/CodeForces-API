@@ -69,7 +69,24 @@ async def _fetch(method, params):
     return _parse(response)
 
 
+def _slim_submission(item):
+    """The fields the views read. Full entries are about four times the size."""
+    slim = {key: item[key] for key in ('contestId', 'creationTimeSeconds', 'verdict') if key in item}
+    problem = item.get('problem')
+    if problem:
+        slim['problem'] = {key: problem[key] for key in ('contestId', 'index', 'tags') if key in problem}
+    return slim
+
+
+async def _load(method, params):
+    result = await _fetch(method, params)
+    if method == 'user.status':
+        return [_slim_submission(item) for item in result]
+    return result
+
+
 async def api(method, **params):
     """One upstream call per (method, params) per request, cached with stale fallback."""
-    key = 'cf:' + json.dumps([method, params], sort_keys=True)
-    return await source(key, lambda: _fetch(method, params), ttl=300, stale_ttl=3600)
+    # v2: user.status entries hold only the fields the views read.
+    key = 'cf:v2:' + json.dumps([method, params], sort_keys=True)
+    return await source(key, lambda: _load(method, params), ttl=300, stale_ttl=3600)
