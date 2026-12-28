@@ -266,17 +266,20 @@ SITE = Site(
             "/contests/upcoming",
             "Upcoming contests",
             "Codeforces contests that have not started yet.",
-            query=(Param("gym", "boolean", "Pass `true` to list gym contests as well."),),
+            query=(Param("gym", "boolean", "`true` lists gym contests as well.", default=False),),
+            envelope=False,
         ),
         Endpoint(
             "/multi/{userids}",
             "Several users at once",
             "Profile and rating for several handles in one request.",
+            envelope=False,
         ),
         Endpoint(
             "/users/common-contests/{userids}",
             "Common contests",
             "Contests that all of the given handles took part in.",
+            envelope=False,
         ),
         Endpoint(
             "/{userid}/basic",
