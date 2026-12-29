@@ -70,6 +70,9 @@ class FakeStore:
         return True
 
     async def eval(self, script, numkeys, *args):
+        if script == cache.SET_IF_NEWER:
+            self.data[args[0]] = args[1]
+            return 1
         return None
 
 
